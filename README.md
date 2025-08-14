@@ -14,7 +14,7 @@ A Python command-line tool for fetching stock data using the Robinhood API via t
 
 ### 1. Clone and Navigate
 ```bash
-git clone <your-repo-url>
+git clone git@github.com:ssherman/stocks-wtf242.git
 cd stocks-wtf242
 ```
 
