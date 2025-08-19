@@ -5,6 +5,7 @@ import argparse
 from dotenv import load_dotenv
 from providers.robinhood_provider import RobinhoodProvider
 from providers.alphavantage_provider import AlphaVantageProvider
+from providers.analytics_provider import AnalyticsProvider
 
 def read_stocks_from_file(file_path):
     """Read stock symbols from a text file, one per line"""
@@ -25,12 +26,14 @@ def get_provider(provider_name):
         return RobinhoodProvider()
     elif provider_name == 'av' or provider_name == 'alphavantage':
         return AlphaVantageProvider()
+    elif provider_name == 'analytics' or provider_name == 'an':
+        return AnalyticsProvider()
     else:
         return None
 
 def main():
     parser = argparse.ArgumentParser(description='Stock data lookup using multiple API providers')
-    parser.add_argument('provider_action', help='Provider and action in format: provider/action (e.g., rh/fundamentals, av/overview, av/treasury_yield)')
+    parser.add_argument('provider_action', help='Provider and action in format: provider/action (e.g., rh/fundamentals, av/overview, analytics/dcf_valuation)')
     parser.add_argument('file_path', nargs='?', help='Path to file containing stock symbols (use @filename format) - optional for market-wide actions')
     
     # Treasury yield specific parameters
@@ -44,8 +47,8 @@ def main():
     # Parse provider and action
     if '/' not in args.provider_action:
         print("Error: Please specify provider and action in format: provider/action")
-        print("Examples: rh/fundamentals, av/overview, av/treasury_yield")
-        print("Available providers: rh (Robinhood), av (Alpha Vantage)")
+        print("Examples: rh/fundamentals, av/overview, analytics/dcf_valuation")
+        print("Available providers: rh (Robinhood), av (Alpha Vantage), analytics (Analytics)")
         return
     
     provider_name, action = args.provider_action.split('/', 1)
@@ -56,7 +59,7 @@ def main():
     provider = get_provider(provider_name)
     if not provider:
         print(f"Error: Unknown provider '{provider_name}'")
-        print("Available providers: rh (Robinhood), av (Alpha Vantage)")
+        print("Available providers: rh (Robinhood), av (Alpha Vantage), analytics (Analytics)")
         return
     
     # Check if action is supported
@@ -87,6 +90,12 @@ def main():
         stocks = read_stocks_from_file(file_path)
         if not stocks:
             print("No stocks found in file")
+            return
+        
+        # Special handling for analytics actions that require exactly one stock
+        if provider_name in ['analytics', 'an'] and action == 'dcf_valuation' and len(stocks) != 1:
+            print(f"Error: DCF valuation requires exactly one stock symbol. Found {len(stocks)} stocks.")
+            print("Please provide a file with exactly one stock symbol for DCF calculation.")
             return
         
         print(f"Found stocks: {stocks}")

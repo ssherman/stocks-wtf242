@@ -155,3 +155,4 @@ class AlphaVantageProvider(BaseProvider):
     def _get_balance_sheet(self, stocks: List[str]) -> List[Dict]:
         """Get balance sheet data for a list of stocks"""
         return self._process_stock_based_request(stocks, 'BALANCE_SHEET', 'balance sheet data')
+    

@@ -1,10 +1,11 @@
 # stocks-wtf242
 
-A Python command-line tool for fetching stock data using multiple API providers including Robinhood and Alpha Vantage.
+A Python command-line tool for fetching stock data using multiple API providers including Robinhood and Alpha Vantage, with advanced analytics capabilities.
 
 ## Features
 
 - **Multiple API Providers**: Support for Robinhood and Alpha Vantage APIs
+- **Advanced Analytics**: High-level analytical functions that aggregate data from multiple sources
 - **Fundamentals**: Get comprehensive fundamental data for stocks (market cap, PE ratio, company info, etc.)
 - **Ratings**: Fetch analyst ratings and recommendations 
 - **Price**: Get current stock prices
@@ -13,6 +14,7 @@ A Python command-line tool for fetching stock data using multiple API providers 
 - **Earnings Estimates**: Get analyst earnings estimates and revenue forecasts via Alpha Vantage
 - **Treasury Yields**: Get US Treasury yield data for various maturities and time intervals via Alpha Vantage
 - **Balance Sheets**: Get annual and quarterly balance sheet statements via Alpha Vantage
+- **DCF Valuation**: Calculate fair value using Discounted Cash Flow methodology (Analytics provider)
 - **Batch Processing**: Process multiple stocks from a text file
 - **JSON Output**: Clean, structured JSON output for easy parsing
 
@@ -77,6 +79,9 @@ python main.py <provider>/<action> [options]
 - `av/treasury_yield` - Get US Treasury yield data for different maturities and intervals (market-wide data)
 - `av/balance_sheet` - Get annual and quarterly balance sheet statements
 
+#### Analytics Provider (`analytics`)
+- `analytics/dcf_valuation` - Calculate DCF fair value for a single stock using multiple data sources
+
 ### Stock File Format
 Create a text file (e.g., `stocks.txt`) with one stock symbol per line:
 ```
@@ -140,6 +145,18 @@ python main.py av/treasury_yield --maturity 30year --interval daily
 ##### Get Balance Sheet Statements
 ```bash
 python main.py av/balance_sheet @stocks.txt
+```
+
+#### Analytics Examples
+
+##### Get DCF Fair Value Calculation
+```bash
+# DCF valuation requires exactly one stock symbol
+echo "AAPL" > single_stock.txt
+python main.py analytics/dcf_valuation @single_stock.txt
+
+# Or create a file with just one stock
+python main.py analytics/dcf_valuation @single_stock_file.txt
 ```
 
 ### Sample Output
@@ -344,6 +361,27 @@ python main.py av/balance_sheet @stocks.txt
 ]
 ```
 
+#### Analytics DCF Valuation Example
+```json
+{
+  "AAPL": {
+    "status": "not_implemented",
+    "message": "DCF calculation routing is ready, but API data fetching needs to be implemented",
+    "required_data": [
+      "company_overview (beta, shares_outstanding)",
+      "cash_flow (operating_cashflow, capital_expenditures)",
+      "earnings_estimates (optional - for growth projections)",
+      "treasury_yield (optional - for risk_free_rate)",
+      "balance_sheet (optional - for net_debt_calculation)"
+    ],
+    "todo": "Implement data fetching and pass to fair_value_dcf_from_av algorithm",
+    "data_sources": "Multi-provider analytics (primarily Alpha Vantage)"
+  }
+}
+```
+
+**Note**: The DCF valuation feature is currently in development. The routing and algorithm are implemented in the Analytics provider, but the actual data fetching from multiple API endpoints needs to be completed. When fully implemented, it will return calculated fair value per share along with detailed assumptions and components. The Analytics provider can aggregate data from multiple API sources for more comprehensive analysis.
+
 ## Requirements
 
 - Python 3.7+
@@ -377,6 +415,14 @@ python main.py av/balance_sheet @stocks.txt
 - Market hours may affect data availability
 - Rate limiting may occur with large stock lists
 - Check internet connection if requests fail
+
+### Analytics Provider Specific
+- DCF valuation requires exactly one stock symbol (not multiple stocks)
+- Analytics provider automatically authenticates with available data sources (Alpha Vantage, Robinhood)
+- Currently returns placeholder data while the full implementation is being developed
+- When fully implemented, will require multiple API calls (may count against Alpha Vantage rate limits)
+- DCF calculations are highly sensitive to growth assumptions and discount rates
+- Analytics provider is designed to handle multi-source data aggregation for future analytical functions
 
 ## Contributing
 
